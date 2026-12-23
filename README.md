@@ -74,6 +74,8 @@ pnpm stellar:verify
 
 Bootstrap creates or reuses four disposable Testnet accounts, funds missing accounts through Friendbot, and writes the three agent profiles to Stellar. It saves the testnet seeds in the ignored `.env.local` file. Add `GROQ_API_KEY` or `ANTHROPIC_API_KEY` to that file. If both are set, AgentMesh selects Groq.
 
+On the dashboard, a task-in-progress can be saved as a named draft, restored later, exported to JSON, or imported back. Drafts are stored locally and validated on save; restoring a draft only populates the form and never submits it.
+
 Start the backend and web app together from the repository root.
 
 ```bash
