@@ -27,7 +27,7 @@
 
 import { pathToFileURL } from "node:url";
 import { config } from "dotenv";
-import { Horizon } from "@stellar/stellar-sdk";
+import { Horizon, StrKey } from "@stellar/stellar-sdk";
 
 // Only the directly executed entry point runs the CLI; importing this module
 // (e.g. in tests) must not perform network lookups or touch process state.
@@ -218,7 +218,7 @@ export async function verifyTestnetIdentities(
   return {
     ok: problemCount === 0,
     checkedAt: new Date().toISOString(),
-    horizonUrl: process.env.STELLAR_HORIZON_URL ?? "https://horizon-testnet.stellar.org",
+    horizonUrl: new URL(process.env.STELLAR_HORIZON_URL ?? "https://horizon-testnet.stellar.org").origin,
     accountCount: accountIds.length,
     accounts,
     errors: topErrors,
@@ -274,6 +274,12 @@ async function main(): Promise<void> {
     .split(",")
     .map((account) => account.trim())
     .filter(Boolean);
+
+  if (accountIds.some((id) => !StrKey.isValidEd25519PublicKey(id))) {
+    process.stderr.write("STELLAR_AGENT_ACCOUNTS must contain public G-addresses only.\n");
+    process.exitCode = 1;
+    return;
+  }
 
   let expected: Map<string, AgentExpectation>;
   try {
